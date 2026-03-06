@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Para Miranda ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:'Poppins',sans-serif;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:radial-gradient(circle at top,#2b1055,#090016);
+overflow:hidden;
+color:white;
+}
+
+/* loader */
+
+#loader{
+position:absolute;
+inset:0;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+background:radial-gradient(circle at top,#2b1055,#090016);
+z-index:10;
+}
+
+#loadingText{
+font-size:22px;
+margin-bottom:20px;
+}
+
+#progressBar{
+width:220px;
+height:10px;
+background:rgba(255,255,255,.2);
+border-radius:20px;
+overflow:hidden;
+}
+
+#progress{
+width:0%;
+height:100%;
+background:linear-gradient(90deg,#ff4d6d,#ff8fab);
+}
+
+/* estrellas */
+
+.star{
+position:absolute;
+width:2px;
+height:2px;
+background:white;
+opacity:.6;
+animation:twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle{
+from{opacity:.2}
+to{opacity:1}
+}
+
+/* sobre */
+
+#envelope{
+display:none;
+width:260px;
+height:170px;
+background:linear-gradient(135deg,#ff4d6d,#ff758c);
+border-radius:14px;
+display:flex;
+justify-content:center;
+align-items:center;
+cursor:pointer;
+box-shadow:0 20px 60px rgba(0,0,0,.6);
+font-size:18px;
+position:relative;
+}
+
+#seal{
+position:absolute;
+bottom:-12px;
+background:white;
+color:#ff4d6d;
+border-radius:50%;
+width:40px;
+height:40px;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+/* carta */
+
+#card{
+display:none;
+background:white;
+color:#333;
+padding:25px;
+border-radius:18px;
+width:90%;
+max-width:420px;
+box-shadow:0 20px 60px rgba(0,0,0,.5);
+text-align:center;
+}
+
+/* reproductor */
+
+.player{
+background:#111;
+color:white;
+border-radius:14px;
+padding:12px;
+margin-bottom:18px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+/* ruleta */
+
+#wheelContainer{
+position:relative;
+}
+
+#pointer{
+position:absolute;
+top:-10px;
+left:50%;
+transform:translateX(-50%);
+font-size:24px;
+}
+
+#wheel{
+width:200px;
+height:200px;
+border-radius:50%;
+background:conic-gradient(
+#ff758c 0deg 60deg,
+#ffc2d1 60deg 120deg,
+#ff8fab 120deg 180deg,
+#ff4d6d 180deg 240deg,
+#ffc2d1 240deg 300deg,
+#ff4d6d 300deg 360deg
+);
+border:6px solid white;
+transition:transform 5s cubic-bezier(.17,.67,.34,1.01);
+}
+
+/* botones */
+
+button{
+padding:12px 18px;
+border:none;
+border-radius:30px;
+font-size:15px;
+cursor:pointer;
+}
+
+#yes{
+background:linear-gradient(135deg,#ff4d6d,#ff758c);
+color:white;
+}
+
+#no{
+background:#eee;
+}
+
+.hidden{
+display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="loader">
+<div id="loadingText">Cargando experiencia… ✨</div>
+<div id="progressBar">
+<div id="progress"></div>
+</div>
+</div>
+
+<div id="envelope">
+💌 Abrir
+<div id="seal">❤️</div>
+</div>
+
+<div id="card">
+
+<div class="player">
+
+<div id="songText">
+🎵 Humbe, díselo tú… a mí me da pena
+</div>
+
+<button onclick="playMusic()">▶</button>
+
+</div>
+
+<div id="text"></div>
+
+<div id="wheelSection" class="hidden">
+
+<p>Antes de preguntarte algo...</p>
+
+<div id="wheelContainer">
+<div id="pointer">▼</div>
+<div id="wheel"></div>
+</div>
+
+<button onclick="spin()">Girar la ruleta</button>
+
+</div>
+
+<div id="final" class="hidden">
+
+<h3 style="font-family:'Playfair Display'">
+¿Quieres ser mi novia? ❤️
+</h3>
+
+<button id="yes">Sí ❤️</button>
+<button id="no">No 🙈</button>
+
+</div>
+
+</div>
+
+<audio id="music1">
+<source src="humbe.mp3">
+</audio>
+
+<audio id="music2">
+<source src="conquistarla.mp3">
+</audio>
+
+<script>
+
+/* loader */
+
+let progress=0
+const bar=document.getElementById("progress")
+
+const interval=setInterval(()=>{
+
+progress+=2
+bar.style.width=progress+"%"
+
+if(progress>=100){
+
+clearInterval(interval)
+
+setTimeout(()=>{
+document.getElementById("loader").style.display="none"
+document.getElementById("envelope").style.display="flex"
+},400)
+
+}
+
+},40)
+
+/* estrellas */
+
+for(let i=0;i<100;i++){
+
+let star=document.createElement("div")
+star.className="star"
+star.style.left=Math.random()*100+"vw"
+star.style.top=Math.random()*100+"vh"
+
+document.body.appendChild(star)
+
+}
+
+/* abrir carta */
+
+document.getElementById("envelope").onclick=()=>{
+
+document.getElementById("envelope").style.display="none"
+
+document.getElementById("card").style.display="block"
+
+document.getElementById("music1").play()
+
+next()
+
+}
+
+/* historia */
+
+const story=[
+
+"Hola Miranda...",
+"Quería decirte algo de una forma especial.",
+"Te mereces algo mucho más grande que esta forma de declararme.",
+"Pero quería hacerlo diferente y original.",
+"Algo que solo fuera para ti.",
+"Todo empezó cuando te seguí por el concierto de TWICE.",
+"Y con el tiempo empezaste a llamarme más la atención.",
+"Ahora que te estoy conociendo mejor...",
+"me gustas mucho ❤️",
+"y me gustaría intentar algo bonito contigo."
+
+]
+
+let i=0
+
+const text=document.getElementById("text")
+
+function type(line,callback){
+
+let j=0
+
+text.innerHTML=""
+
+let interval=setInterval(()=>{
+
+text.innerHTML+=line[j]
+
+j++
+
+if(j>=line.length){
+
+clearInterval(interval)
+
+setTimeout(callback,1200)
+
+}
+
+},35)
+
+}
+
+function next(){
+
+if(i<story.length){
+
+type(story[i],()=>{
+i++
+next()
+})
+
+}else{
+
+document.getElementById("wheelSection").classList.remove("hidden")
+
+}
+
+}
+
+/* música */
+
+function playMusic(){
+document.getElementById("music1").play()
+}
+
+/* ruleta */
+
+function spin(){
+
+const wheel=document.getElementById("wheel")
+
+wheel.style.transform="rotate(2520deg)"
+
+setTimeout(()=>{
+
+document.getElementById("wheelSection").classList.add("hidden")
+
+const humbe=document.getElementById("music1")
+humbe.pause()
+humbe.currentTime=0
+
+const conquista=document.getElementById("music2")
+conquista.currentTime=0
+conquista.play()
+
+/* CAMBIAR TEXTO DE CANCIÓN */
+
+document.getElementById("songText").innerHTML =
+"🎵 Mañana voy a conquistarla…"
+
+document.getElementById("final").classList.remove("hidden")
+
+},5000)
+
+}
+
+/* botones */
+
+let noCount=0
+
+const noBtn=document.getElementById("no")
+const yesBtn=document.getElementById("yes")
+
+const messages=[
+"¿Estás segura? 🥺",
+"¿Segurísima? 🥹",
+"Piensa bien 😅",
+"Creo que querías presionar 'Sí' 😌",
+"Bueno… ya no te dejo elegir 😆"
+]
+
+noBtn.onclick=()=>{
+
+if(noCount < messages.length){
+
+alert(messages[noCount])
+
+noCount++
+
+yesBtn.style.transform=`scale(${1+noCount*0.3})`
+
+noBtn.style.transform=`scale(${1-noCount*0.2})`
+
+}
+
+if(noCount>=messages.length){
+
+noBtn.style.display="none"
+
+}
+
+}
+
+yesBtn.onclick=()=>{
+
+document.getElementById("final").style.display="none"
+
+text.innerHTML=`
+<h1 style="font-family:'Playfair Display';color:#ff4d6d">
+Miranda ❤️
+</h1>
+
+<p>
+Sabía que dirías que sí.
+<br><br>
+Prometo hacer todo lo posible para que esto valga la pena.
+</p>
+`
+
+}
+
+</script>
+
+</body>
+</html>
